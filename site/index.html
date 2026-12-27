@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Syzygy</title>
+<meta name="claude:search" content="Syzygy is a dark esoteric website. People make tarot spreads, draw runes, chat with AI-run guide characters, read a lunar calendar, get a birth-date portrait and compatibility, and keep a private journal. Burgundy night, a huge moon, photographic cards and four guides. Online tarot, divination, numerology, horoscope.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Commissioner:wght@400;500;600&family=Noto+Sans+Runic&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><a class="logo" href="#top"><svg viewBox="0 0 60 24" aria-hidden="true"><circle cx="10" cy="12" r="5"/><circle cx="29" cy="12" r="9"/><circle cx="50" cy="12" r="5"/></svg>Syzygy</a>
+<nav class="scroll" aria-label="Sections"><a href="#taro">Tarot</a><a href="#guides">Guides</a><a href="#chat">Chat</a><a href="#moon">Moon</a><a href="#portrait">Portrait</a><a href="#pair">Compatibility</a><a href="#runes">Runes</a><a href="#journal">Journal</a><a href="#plan">Pricing</a></nav></header>
+<main>
+<section class="hero" id="top"><div class="scene" id="scene"></div>
+<div class="say"><h1>Ask the night what the day cannot settle</h1>
+<p>Cards, runes, the moon and your birth date help you see a question from another side. Save the answers in your journal.</p>
+<div class="row"><button class="go" id="dayBtn">Open the card of the day</button><a class="ghost" href="#taro">Make a spread</a></div>
+<p class="tonight" id="tonight"></p></div></section>
+
+<section class="band taro" id="taro"><div class="in">
+<h2>Tarot spread</h2><p class="lead">Choose a spread, think of a question and draw cards from the deck.</p>
+<div class="chips" id="spreads" role="group" aria-label="Type of spread"></div>
+<label for="q">Your question</label><input id="q" maxlength="200" placeholder="For example: what keeps me from changing jobs?" autocomplete="off">
+<p class="hint" id="deckHint" aria-live="polite"></p><div class="deck" id="deck"></div>
+<div class="row"><button class="ghost" id="auto">Draw for me</button><button class="ghost" id="reshuffle">Shuffle again</button></div>
+<div id="reading"></div></div></section>
+
+<section class="band guides" id="guides"><div class="in"><h2>Who reads your cards</h2><p class="lead">Your guide sets the tone of the reading and the question you take away. They are fictional characters, and AI answers for them in the chat.</p><div class="people" id="people"></div></div></section>
+
+<section class="band chat" id="chat"><div class="in"><h2 id="chatT">Talk to a guide</h2><p class="lead">Ask about a spread, a dream or a decision you keep putting off.</p>
+<div class="talk"><div class="faces" id="faces" role="group" aria-label="Who to talk to"></div><div class="room"><p class="ctx" id="ctx" hidden></p><div class="log" id="log" role="log" aria-live="polite" tabindex="0"></div><div class="chips" id="ideas"></div>
+<form id="cf"><label for="msg" class="vh">Message</label><textarea id="msg" rows="2" maxlength="1500" placeholder="Write a message"></textarea><button class="go" id="send">Send</button></form>
+<div class="row foot"><p class="hint" id="left" aria-live="polite"></p><button class="ghost" id="clearC">Start over</button></div><p class="fine">Replies come from AI, and your messages are sent to it. Do not share passwords or documents.</p></div></div></div></section>
+
+<section class="band moon" id="moon"><div class="in"><div class="two"><div class="big" id="moonDay" aria-live="polite"></div>
+<div><div class="mhead"><button class="ghost sq" id="prevM" aria-label="Previous month">‹</button><h2 id="mTitle"></h2><button class="ghost sq" id="nextM" aria-label="Next month">›</button></div><div class="cal" id="cal"></div><button class="ghost" id="todayM">Back to today</button></div></div></div></section>
+
+<section class="band portrait" id="portrait"><div class="in"><h2>Birth date portrait</h2><p class="lead">Your sign, element, life path number, birth card and the moon that night.</p>
+<div class="field"><label for="bd">Date of birth</label><input type="date" id="bd" min="1900-01-01"></div><div id="pOut"></div></div></section>
+
+<section class="band pair" id="pair"><div class="in"><h2>Compatibility for two</h2><p class="lead">We compare elements, life path numbers and birth moons.</p>
+<div class="dates"><div class="field"><label for="d1">First date of birth</label><input type="date" id="d1" min="1900-01-01"></div><div class="field"><label for="d2">Second date of birth</label><input type="date" id="d2" min="1900-01-01"></div></div><div id="cOut"></div></div></section>
+
+<section class="band runes" id="runes"><div class="in"><div class="two"><div><h2>A pouch of runes</h2><p class="lead">Draw one rune for a short answer, or tap any rune to learn its meaning.</p><button class="go" id="runeBtn">Draw a rune</button><div id="runeOut" aria-live="polite"></div></div><div class="stones" id="stones"></div></div></div></section>
+
+<section class="band journal" id="journal"><div class="in"><h2>Journal</h2><p class="lead">Entries are kept in this browser only.</p><div class="row"><div class="chips" id="jf" role="group" aria-label="Filter entries"></div><button class="ghost" id="copyJ">Copy all</button></div><p class="hint" id="jmsg" aria-live="polite"></p><div id="jList"></div></div></section>
+<section class="band plan" id="plan"><div class="in"><h2>Full access</h2><div class="offer"><div><p class="price">$6.99</p><p>for 30 days</p></div><div><ul><li>Up to 100 messages to the guides a day instead of 5</li><li>Guides remember a longer conversation: the last 24 messages instead of 8</li><li>Works on three of your devices</li></ul><p class="lead">Tarot, runes, moon, portrait, compatibility and journal stay free.</p><div class="row"><button class="go" id="buy">Get access for $6.99</button></div><p class="fine">One-time payment through Stripe, no automatic renewal. By paying you agree to the <a href="legal.html#terms">Terms</a> and <a href="legal.html#refunds">Refund policy</a>.</p><p class="hint" id="planMsg" aria-live="polite"></p></div>
+<form id="codeF"><label for="code">Already paid? Enter your access code</label><div class="row"><input id="code" autocomplete="off" placeholder="SYZ-"><button class="ghost">Activate</button></div></form></div></div></section>
+</main>
+<footer class="band"><div class="in"><p class="logo">Syzygy</p><p>The moment when the Sun, Earth and Moon stand in one line.</p><p>This site is for reflection and entertainment. It does not replace a doctor, therapist, lawyer or financial adviser.</p><p class="row"><a href="legal.html#terms">Terms</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#refunds">Refunds</a></p></div></footer>
+<script src="data.js"></script><script src="art.js"></script><script src="app.js"></script><script src="chat.js"></script></body></html>
