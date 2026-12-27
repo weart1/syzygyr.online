@@ -17,7 +17,7 @@ addEventListener('st',e=>{const first=!st&&e.detail;st=e.detail;$('meBtn').hidde
 const msg='<p class="hint" data-m aria-live="polite"></p>';let sent='';
 const day=t=>new Date(t).toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'});
 const draw=v=>{const u=st?.user;$('acIn').innerHTML=u?`<h2 id="acT">${u.name?'Hello, '+esc(u.name):'Your profile'}</h2><dl><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Plan</dt><dd>${st.paid?'Full access until '+day(st.sub?.ends||st.until):'Free'}</dd><dt>Messages</dt><dd>${st.left} of ${st.max} ${st.paid?'left today':'free messages left'}</dd><dt>Journal</dt><dd>${get('journal',[]).length} entries</dd></dl>
-<div class="row"><a class="go" href="#plan" data-go>${st.paid?'Manage plan':'Get full access'}</a><a class="ghost" href="#journal" data-go>Open journal</a><button class="ghost" data-out>Log out</button></div>${msg}
+<div class="row"><a class="go" href="./#plan" data-go>${st.paid?'Manage plan':'Get full access'}</a><a class="ghost" href="./#journal" data-go>Open journal</a><button class="ghost" data-out>Log out</button></div>${msg}
 <details><summary>Change name</summary><form data-f="name"><label>Name<input name="name" maxlength="40" autocomplete="given-name" value="${esc(u.name)}"></label><button class="ghost">Save name</button></form></details>
 <details><summary>Delete profile</summary><form data-f="delete"><p>Your profile, saved journal and chats are erased from our server. This cannot be undone.</p><button class="ghost">Delete my profile</button></form></details>`
 :sent?`<h2 id="acT">Check your email</h2><p>We sent a 6-digit code to <b>${esc(sent)}</b>. It works for 10 minutes.</p><form data-f="maillogin"><label>Code<input class="otp" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label><button class="go">Log in</button></form>${msg}<p><button class="link" data-back>Use another email or get a new code</button></p>`
@@ -29,7 +29,7 @@ G.initialize({client_id:st.login.google,nonce:st.login.nonce,callback:async r=>{
 G.renderButton(e,{theme:'outline',size:'large',text:'continue_with',shape:'pill',width:Math.min(400,e.clientWidth||300)})}catch{say('The Google button did not load. '+(st.login.mail?'Use your email instead.':'Check your connection or ad blocker.'))}};
 const done=()=>{sent='';del('rev');location.reload()};
 window.openProfile=v=>{if(!st?.user&&!st?.login?.google&&!st?.login?.mail)return;draw(v);if(!$('acct').open)$('acct').showModal()};
-const wipe=()=>['journal','chat','bd','d1','d2','reading','day','draft','rev','dirty'].forEach(del),say=t=>$('acIn').querySelector('[data-m]').textContent=t;
+const wipe=()=>['journal','chat','bd','d1','d2','reading','quiz','kept','day','draft','rev','dirty'].forEach(del),say=t=>$('acIn').querySelector('[data-m]').textContent=t;
 $('meBtn').onclick=()=>openProfile();$('acX').onclick=()=>$('acct').close();
 $('acct').onclick=async e=>{const t=e.target;if(t==$('acct')||t.matches('[data-go]'))return $('acct').close();if('back' in t.dataset){sent='';return draw()}if(!('out' in t.dataset))return;t.disabled=true;say('Saving and logging out…');clearTimeout(timer);
 await run;if(get('dirty')&&!await push()){t.disabled=false;return say('Your latest changes are not saved yet. Check your connection and try again.')}try{await post('logout',{});ready=false;wipe();location.reload()}catch{t.disabled=false;say('Could not log out. Please try again.')}};

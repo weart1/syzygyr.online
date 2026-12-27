@@ -1,24 +1,17 @@
 const TALK={};
 {const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('syz.'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('syz.'+k,JSON.stringify(v))}catch{}window.dispatchEvent(new CustomEvent('saved',{detail:k}))};
-const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,parse=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m&&+m[1]>=1900?new Date(+m[1],m[2]-1,+m[3],12):null};
 const fmt=(d,o={day:'numeric',month:'long',year:'numeric'})=>d.toLocaleDateString('en-US',o);
 const go=id=>$(id).scrollIntoView();
 const rnd=n=>{const u=new Uint32Array(1),m=Math.floor(2**32/n)*n;do crypto.getRandomValues(u);while(u[0]>=m);return u[0]%n};
 
-// Moon: approximate longitudes of the Sun and Moon
-const mod=x=>(x%360+360)%360,S=x=>Math.sin(x*Math.PI/180);
-const sky=t=>{const d=t/864e5+2440587.5-2451545,M=357.529+.98560028*d,sun=280.459+.98564736*d+1.915*S(M)+.02*S(2*M),L=218.316+13.176396*d,A=134.963+13.064993*d,F=93.272+13.22935*d,D=297.85+12.190749*d;
-const lon=L+6.289*S(A)+1.274*S(2*D-A)+.658*S(2*D)+.214*S(2*A)-.186*S(M)-.114*S(2*F);return{lon:mod(lon),e:mod(lon-sun)}};
-const moonOf=d=>{const y=d.getFullYear(),m=d.getMonth(),n=d.getDate(),s=sky(+new Date(y,m,n)),x=sky(+new Date(y,m,n+1)),h=sky(+new Date(y,m,n,12)),q0=Math.floor(s.e/90),q1=Math.floor(x.e/90),hit=q0!=q1;
-return{...h,hit,i:hit?q1*2:Math.floor(h.e/90)*2+1,lit:Math.round((1-Math.cos(h.e*Math.PI/180))*50),sign:SIGNS[(Math.floor(h.lon/30)+3)%12][0]}};
 const now=new Date(),tm=moonOf(now);
 $('scene').innerHTML=IMAGES.hero?`<img src="${IMAGES.hero}" alt="A woman by dark water under a huge moon">`:HERO;
 $('tonight').textContent=`Tonight: ${PHASE[tm.i][0].toLowerCase()}, ${tm.lit}% lit, moon in ${tm.sign}.`;
 
 // Journal
 let J=get('journal',[]),jf='all',undo=null;
-const KIND={all:'All',taro:'Tarot',rune:'Runes'};
+const KIND={all:'All',taro:'Tarot',rune:'Runes',quiz:'Readings'};
 const drawJ=()=>{$('jf').innerHTML=Object.entries(KIND).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k==jf}">${v}</button>`).join('');
 const L=J.filter(x=>jf=='all'||x.k==jf);$('copyJ').hidden=!J.length;
 $('jList').innerHTML=L.length?L.map(x=>`<article class="entry"><time>${esc(fmt(new Date(x.t)))}</time><div><h3>${esc(x.h)}</h3>${x.q?`<p>Question: ${esc(x.q)}</p>`:''}<p>${esc(x.b)}</p><label for="n${+x.t}">Note</label><textarea id="n${+x.t}" data-n="${+x.t}" rows="2" placeholder="What resonated? What happened later?">${esc(x.n||'')}</textarea></div><button class="ghost" data-del="${+x.t}">Delete</button></article>`).join(''):`<p class="empty">${J.length?'No entries here.':'Your spreads and runes will appear here. Open the card of the day and save your first entry.'}</p>`};
@@ -63,9 +56,6 @@ $('cal').onclick=e=>{const x=e.target.closest('button');if(x){sel=parse(x.datase
 const shift=n=>{mon=new Date(mon.getFullYear(),mon.getMonth()+n,1);drawM()};$('prevM').onclick=()=>shift(-1);$('nextM').onclick=()=>shift(1);$('todayM').onclick=()=>{sel=new Date(now);mon=new Date(now.getFullYear(),now.getMonth(),1);drawM()};
 
 // Birth date
-const digs=s=>[...String(s)].reduce((a,x)=>a+ +x,0),CUT=[20,19,21,20,21,21,23,23,23,23,22,22];
-const birth=d=>{const m=d.getMonth(),day=d.getDate(),si=day>=CUT[m]?(m+1)%12:m,all=digs(key(d).replace(/-/g,''));let n=all;while(n>9&&n!=11&&n!=22)n=digs(n);let ar=all;while(ar>22)ar=digs(ar);
-let y=digs(`${day}${m+1}${now.getFullYear()}`);while(y>9)y=digs(y);return{s:SIGNS[si],n,ar:ar%22,y,m:moonOf(d)}};
 const drawP=()=>{const d=parse($('bd').value);if(!d||d>now){$('pOut').innerHTML=`<p class="empty">${d?'That date is still in the future. Check the year.':'Enter a date and your portrait will appear here.'}</p>`;return}const x=birth(d);
 $('pOut').innerHTML=`<div class="facts">${face(x.ar)}<div><strong>${x.s[0]}, ${ELEM[x.s[1]].toLowerCase()}</strong><span>${x.s[2]}</span></div><div><strong>Life path ${x.n}</strong><span>${NUM[x.n]}</span></div><div><strong>${TARO[x.ar][0]}</strong><span>Birth card: ${TARO[x.ar][1]}. ${TARO[x.ar][3]}</span></div><div><strong>${PHASE[x.m.i][0]}</strong><span>The moon on the day you were born, in ${x.m.sign}. Your natural time to ${PHASE[x.m.i][1]}.</span></div><div><strong>Personal year ${x.y}</strong><span>In ${now.getFullYear()}: ${YEAR[x.y]}</span></div></div><button class="ghost" data-talk="bd">Discuss with a guide</button>`;TALK.bd=`Birth portrait: ${x.s[0]}, life path ${x.n}, birth card ${TARO[x.ar][0]}, birth moon ${PHASE[x.m.i][0]}, personal year ${x.y}`};
 const EL=[[85,55,45,95],[55,88,92,50],[45,92,86,58],[95,50,58,84]];

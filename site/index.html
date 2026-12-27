@@ -10,7 +10,7 @@
 <section class="hero" id="top"><div class="scene" id="scene"></div>
 <div class="say"><h1>Ask the night what the day cannot settle</h1>
 <p>Cards, runes, the moon and your birth date help you see a question from another side. Save the answers in your journal.</p>
-<div class="row"><button class="go" id="dayBtn">Open the card of the day</button><a class="ghost" href="#taro">Make a spread</a></div>
+<div class="row"><a class="go" href="./quiz">Start your night reading</a><button class="ghost" id="dayBtn">Open the card of the day</button><a class="ghost" href="#taro">Make a spread</a></div>
 <p class="tonight" id="tonight"></p></div></section>
 
 <section class="band taro" id="taro"><div class="in">
@@ -40,10 +40,10 @@
 <section class="band runes" id="runes"><div class="in"><div class="two"><div><h2>A pouch of runes</h2><p class="lead">Draw one rune for a short answer, or tap any rune to learn its meaning.</p><button class="go" id="runeBtn">Draw a rune</button><div id="runeOut" aria-live="polite"></div></div><div class="stones" id="stones"></div></div></div></section>
 
 <section class="band journal" id="journal"><div class="in"><h2>Journal</h2><p class="lead">Entries are kept in this browser. Log in, and they are saved to your profile too.</p><div class="row"><div class="chips" id="jf" role="group" aria-label="Filter entries"></div><button class="ghost" id="copyJ">Copy all</button></div><p class="hint" id="jmsg" aria-live="polite"></p><div id="jList"></div></div></section>
-<section class="band plan" id="plan"><div class="in"><div class="offer" id="offer"></div><div id="mine" hidden></div><p class="hint" id="planMsg" aria-live="polite"></p>
+<section class="band plan" id="plan"><div class="in"><div class="offer" id="offer" data-offer></div><div id="mine" hidden></div><p class="hint" id="planMsg" aria-live="polite"></p>
 <form id="codeF"><label for="code">Have an access code? Use it on this device</label><div class="row"><input id="code" autocomplete="off" placeholder="SYZ-"><button class="ghost">Activate</button></div></form></div></section>
 </main>
-<dialog id="pay" aria-labelledby="payT"><button class="x" id="payX" aria-label="Close">×</button><div class="offer" id="payOffer"></div></dialog>
+<dialog id="pay" aria-labelledby="payT"><button class="x" id="payX" aria-label="Close">×</button><div class="offer" id="payOffer" data-offer></div></dialog>
 <dialog id="acct" aria-labelledby="acT"><button class="x" id="acX" aria-label="Close">×</button><div class="acct" id="acIn"></div></dialog>
 <footer class="band"><div class="in"><p class="logo">Syzygy</p><p>The moment when the Sun, Earth and Moon stand in one line.</p><p>This site is for reflection and entertainment. It does not replace a doctor, therapist, lawyer or financial adviser.</p><p class="row"><a href="legal.html#terms">Terms</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#refunds">Refunds</a></p></div></footer>
-<script src="data.js"></script><script src="art.js"></script><script src="app.js"></script><script src="chat.js"></script><script src="profile.js"></script></body></html>
+<script src="data.js"></script><script src="sky.js"></script><script src="art.js"></script><script src="app.js"></script><script src="pay.js"></script><script src="chat.js"></script><script src="profile.js"></script></body></html>
