@@ -44,7 +44,7 @@ $('log').replaceChildren(...[{role:'assistant',content:HI[g]},...L,...busy==g?[{
 if(err?.g==g){const p=document.createElement('p');p.className='err';p.textContent=err.t+' ';if(err.limit){const a=document.createElement('button');a.className='link';a.textContent='Get full access';a.onclick=paywall;p.append(a)}$('log').append(p)}
 $('log').scrollTop=1e6;$('ideas').innerHTML=L.length?'':IDEAS.map(x=>`<button type="button">${x}</button>`).join('');
 $('send').disabled=!!busy||mode=='wait'||mode=='off';$('clearC').hidden=!L.length;
-$('left').textContent=mode=='wait'?'Connecting…':mode=='off'?'The chat starts working once the site runs on its server.':mode=='preview'?'Preview: Claude answers for the guides here. On your server it will be DeepSeek.':`Messages left today: ${st.left} of ${st.max}`;
+$('left').textContent=mode=='wait'?'Connecting…':mode=='off'?'The chat starts working once the site runs on its server.':mode=='preview'?'Preview: Claude answers for the guides here. On your server it will be DeepSeek.':`${st.paid?'Messages left today':'Free messages left'}: ${st.left} of ${st.max}`;
 drawPlan();window.dispatchEvent(new CustomEvent('st',{detail:st}))};
 const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),d=await r.json();if('left' in d)st=d;if(!r.ok)throw Object.assign(new Error(d.error),{say:d.error,limit:d.limit});return d};
 const send=async t=>{t=t.trim();if(!t||busy||!['live','preview'].includes(mode))return;const who=g,c=C[who]??={m:[]};c.m.push({role:'user',content:t});$('msg').value='';put('draft','');busy=who;err=null;put('chat',C);draw();

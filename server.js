@@ -2,7 +2,7 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{DatabaseSync}=require('node:sqlite');
 const E=process.env,ROOT=path.join(__dirname,'site'),PORT=+E.PORT||3000;
 const MODELS=(E.MODELS||'deepseek-v4-1-flash-1214,deepseek-v4-flash').split(',');
-const FREE=+E.FREE_PER_DAY||2,PAID=+E.PAID_PER_DAY||100,IP_MAX=+E.IP_PER_DAY||20,ALL=+E.TOTAL_PER_DAY||3000,DEVICES=3;
+const FREE=+E.FREE_TOTAL||2,PAID=+E.PAID_PER_DAY||100,IP_MAX=+E.IP_PER_DAY||20,ALL=+E.TOTAL_PER_DAY||3000,DEVICES=3;
 const db=new DatabaseSync(E.DB_FILE||path.join(__dirname,'data.sqlite'));
 db.exec(`PRAGMA journal_mode=WAL;PRAGMA busy_timeout=3000;CREATE TABLE IF NOT EXISTS usage(day TEXT,k TEXT,n INT,PRIMARY KEY(day,k));CREATE TABLE IF NOT EXISTS codes(code TEXT PRIMARY KEY,days INT,until INT);CREATE TABLE IF NOT EXISTS devices(id TEXT PRIMARY KEY,code TEXT);CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,email TEXT UNIQUE,name TEXT,google TEXT UNIQUE,code TEXT,data TEXT,rev INT DEFAULT 0,at INT);CREATE TABLE IF NOT EXISTS mailcodes(sid TEXT PRIMARY KEY,email TEXT,hash TEXT,until INT,tries INT);CREATE TABLE IF NOT EXISTS logins(sid TEXT PRIMARY KEY,user INT,at INT);CREATE TABLE IF NOT EXISTS subuser(sub TEXT PRIMARY KEY,user INT);CREATE TABLE IF NOT EXISTS pending(sub TEXT PRIMARY KEY,owner TEXT,at INT);CREATE TABLE IF NOT EXISTS subs(sub TEXT PRIMARY KEY,customer TEXT,owner TEXT,code TEXT,status TEXT,ends INT,cancel INT);CREATE TABLE IF NOT EXISTS payments(session TEXT PRIMARY KEY,pi TEXT,code TEXT,undone INT DEFAULT 0);CREATE TABLE IF NOT EXISTS conf(k TEXT PRIMARY KEY,v TEXT)`);
 // node server.js code 30: issue a 30-day access code
@@ -55,12 +55,14 @@ const subOf=id=>db.prepare("SELECT * FROM subs WHERE code=? AND status IN('trial
 const isOwner=(id,x)=>{const o=db.prepare('SELECT user FROM subuser WHERE sub=?').get(x.sub);return o?o.user==userOf(id)?.id:x.owner==id};
 const hadSub=id=>!!db.prepare('SELECT 1 FROM subs WHERE owner=? UNION SELECT 1 FROM subuser WHERE user=?').get(id,userOf(id)?.id??-1);
 const undo=pi=>{const p=pi&&db.prepare('SELECT * FROM payments WHERE pi=? AND undone=0').get(pi);if(!p)return;db.prepare('UPDATE payments SET undone=1 WHERE session=?').run(p.session);db.prepare('UPDATE codes SET until=until-? WHERE code=?').run(TERM*864e5,p.code)};
+// Free messages are counted once and for all, per browser and per profile
+const spent=k=>db.prepare("SELECT n FROM usage WHERE day='total' AND k=?").get(k)?.n||0;
 const day=()=>new Date().toISOString().slice(0,10),used=k=>db.prepare('SELECT n FROM usage WHERE day=? AND k=?').get(day(),k)?.n||0;
 const add=(d,k,n)=>db.prepare('INSERT INTO usage VALUES(?,?,?) ON CONFLICT(day,k) DO UPDATE SET n=max(0,n+excluded.n)').run(d,k,n);
 const who=(q,s)=>{const m=/(?:^|; )sid=([0-9a-f]{32})\.([0-9a-f]{32})(?:;|$)/.exec(q.headers.cookie||'');if(m&&sign(m[1])==m[2])return m[1];
 const id=crypto.randomBytes(16).toString('hex');s.setHeader('Set-Cookie',`sid=${id}.${sign(id)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${E.PUBLIC_URL?.startsWith('https')?'; Secure':''}`);return id};
 const ipKey=q=>'ip:'+sign((E.IP_HEADER&&String(q.headers[E.IP_HEADER.toLowerCase()]||''))||(E.TRUST_PROXY=='1'&&q.headers['x-forwarded-for']?.split(',').at(-1).trim())||q.socket.remoteAddress||'');
-const plan=id=>{const c=db.prepare('SELECT code,until FROM codes WHERE code=?').get(codeOf(id)),paid=!!c&&c.until>Date.now(),k=paid?'c:'+c.code:'u:'+id,max=paid?PAID:FREE;return{paid,k,max,code:paid?c.code:null,until:paid?c.until:null,left:Math.max(0,max-used(k))}};
+const plan=id=>{const c=db.prepare('SELECT code,until FROM codes WHERE code=?').get(codeOf(id)),paid=!!c&&c.until>Date.now(),k=paid?'c:'+c.code:'u:'+id,max=paid?PAID:FREE,u=userOf(id);return{paid,k,max,code:paid?c.code:null,until:paid?c.until:null,left:Math.max(0,max-(paid?used(k):Math.max(spent(k),u?spent('a:'+u.id):0)))}};
 const view=id=>{const p=plan(id);return{ok:true,paid:p.paid,until:p.until,left:p.left,max:p.max,free:FREE,full:PAID,code:p.code,pay:PAY,pk:PK,wallets:domainState(),login:{google:GOOGLE,mail:!!RESEND,nonce:GOOGLE&&sign('google'+id)},trial:!hadSub(id),user:(u=>u?{name:u.name,email:u.email,rev:u.rev}:null)(userOf(id)),sub:(x=>x?{status:x.status,ends:x.ends,cancel:!!x.cancel,owner:isOwner(id,x)}:null)(subOf(id)),business:E.BUSINESS_NAME||null,email:E.SUPPORT_EMAIL||null}};
 const json=(s,c,o)=>{s.writeHead(c,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});s.end(JSON.stringify(o))};
 const raw=(q,max=40000)=>new Promise((ok,no)=>{let b='';q.setEncoding('utf8');q.on('data',c=>{b+=c;if(b.length>max){no(new Error('big'));q.destroy()}});q.on('end',()=>ok(b));q.on('error',no)}),body=async q=>JSON.parse(await raw(q));
@@ -71,12 +73,12 @@ async function chat(q,s){const id=who(q,s),b=await body(q);
 if(!GUIDES.some(g=>g.id==b.guide)||!Array.isArray(b.messages))return json(s,400,{error:'Invalid request.'});
 const p=plan(id),ip=ipKey(q),ms=b.messages.slice(p.paid?-24:-8).map(m=>({role:m?.role=='assistant'?'assistant':'user',content:String(m?.content??'').slice(0,1500)})).filter(m=>m.content.trim());
 while(ms[0]?.role=='assistant')ms.shift();if(ms.at(-1)?.role!='user')return json(s,400,{error:'Write a message.'});
-if(!p.left)return json(s,402,{error:p.paid?'You have used all messages for today. The count resets at midnight UTC.':'You have used your free messages for today.',limit:!p.paid,...view(id)});
+if(!p.left)return json(s,402,{error:p.paid?'You have used all messages for today. The count resets at midnight UTC.':'You have used your free messages.',limit:!p.paid,...view(id)});
 if(!p.paid&&used(ip)>=IP_MAX)return json(s,429,{error:'Your network has sent many free messages today. Try again tomorrow.'});
 if(used('all')>=ALL)return json(s,503,{error:'The guides are resting. Come back tomorrow.'});
-const d=day(),keys=[p.k,ip,'all'];keys.forEach(k=>add(d,k,1));
+const d=day(),u=!p.paid&&userOf(id),keys=[[p.paid?d:'total',p.k],[d,ip],[d,'all'],...u?[['total','a:'+u.id]]:[]];keys.forEach(([t,k])=>add(t,k,1));
 try{const text=await ask([{role:'system',content:promptFor(b.guide,String(b.ctx??'').slice(0,1200))},...ms]);json(s,200,{text,...view(id)})}
-catch{keys.forEach(k=>add(d,k,-1));json(s,502,{error:'The guide did not answer. Try again, this message was not counted.'})}}
+catch{keys.forEach(([t,k])=>add(t,k,-1));json(s,502,{error:'The guide did not answer. Try again, this message was not counted.'})}}
 async function code(q,s){const id=who(q,s),ip=ipKey(q)+':code';if(used(ip)>=15)return json(s,429,{error:'Too many attempts. Try again tomorrow.'});
 const c=String((await body(q)).code??'').trim().toUpperCase(),r=db.prepare('SELECT * FROM codes WHERE code=?').get(c);
 if(!r||(r.until&&r.until<Date.now())){add(day(),ip,1);return json(s,400,{error:'Code not found or expired.'})}
