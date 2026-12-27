@@ -22,11 +22,22 @@
 
 ## Вебхук Stripe
 
-Адрес: `https://syzygyr.online/api/stripe`. События: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created`.
+Адрес: `https://syzygyr.online/api/stripe`. Нужные события сервер включает сам при запуске.
 
 Проверить и сохранить ключ Runware: `sudo bash runware.sh`. Подключить или заменить Stripe одной командой: `sudo bash stripe.sh`. Она спросит секретный ключ, сама создаст вебхук и проверит оплату.
 
-После оплаты доступ включается сам. При полном возврате или споре отключается. Код вручную на 30 дней: `node server.js code 30`.
+Тариф: $3.99 за 3 дня, затем $12.99 каждый месяц до отмены. Цены заданы в начале раздела Stripe в `server.js`, тексты цен в `site/chat.js` и `site/legal.html`. Полный возврат или спор по платежу отменяет подписку и закрывает доступ. Код вручную на 30 дней: `sudo syzygy-code 30`.
+
+| Эндпоинт (POST) | Что делает |
+|---|---|
+| `/api/subscribe` | оплата на сайте: Apple Pay, Google Pay, карта |
+| `/api/checkout` | запасная страница оплаты Stripe, если нет `pk_` ключа |
+| `/api/claim` | включает доступ после возврата со Stripe |
+| `/api/cancel`, `/api/resume` | отменяет или возобновляет подписку |
+| `/api/portal` | карта и чеки |
+| `/api/code` | активирует код на другом устройстве |
+| `/api/stripe` | уведомления Stripe |
+| `/api/chat` | сообщение проводнику |
 
 ## Свой сервер (Ubuntu, DigitalOcean)
 
@@ -38,6 +49,6 @@ bash /root/syzygyr.online/check.sh
 sudo bash /root/syzygyr.online/install.sh
 ```
 
-Обновление: `git -C /root/syzygyr.online pull`, затем снова `install.sh`.
+Обновление: `sudo bash /root/syzygyr.online/update.sh`. Ключи и данные не меняются.
 
 `check.sh` показывает, что уже работает на сервере, и ничего не меняет. `install.sh` ставит сайт рядом с другими проектами: файлы в `/opt/syzygy`, база в `/var/lib/syzygy`, ключи в `/etc/syzygy.env`. Повторный запуск обновляет сайт и позволяет поменять ключи. Журнал: `journalctl -u syzygy -n 50`. Код доступа вручную: `sudo syzygy-code 30`.

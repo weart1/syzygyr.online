@@ -3,7 +3,7 @@ const F=process.env.ENVF||'/etc/syzygy.env',API=process.env.STRIPE_API||'https:/
 rl.on('line',l=>wait.length?wait.shift()(l):lines.push(l));
 const ask=async q=>{process.stdout.write(q);return (lines.length?lines.shift():await new Promise(r=>wait.push(r))).trim()};
 const stop=m=>{console.log('\nОШИБКА: '+m+'\nНа сервере ничего не изменено.');process.exit(1)};
-const EV=['checkout.session.completed','checkout.session.async_payment_succeeded','charge.refunded','charge.dispute.created'];
+const EV=['checkout.session.completed','checkout.session.async_payment_succeeded','customer.subscription.updated','customer.subscription.deleted','invoice.paid','invoice.payment_failed','charge.refunded','charge.dispute.created'];
 let text=fs.readFileSync(F,'utf8');const val=k=>new RegExp(`^${k}="(.*)"$`,'m').exec(text)?.[1]||'';
 const set=(k,v)=>{if(/["\\\n]/.test(v))stop('кавычки и обратная косая черта не подходят.');const l=`${k}="${v}"`,r=new RegExp(`^${k}=.*$`,'m');text=r.test(text)?text.replace(r,()=>l):text+l+'\n'};
 (async()=>{
