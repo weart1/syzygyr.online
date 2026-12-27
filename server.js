@@ -2,7 +2,7 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{DatabaseSync}=require('node:sqlite');
 const E=process.env,ROOT=path.join(__dirname,'site'),PORT=+E.PORT||3000;
 const MODELS=(E.MODELS||'deepseek-v4-1-flash-1214,deepseek-v4-flash').split(',');
-const FREE=+E.FREE_PER_DAY||5,PAID=+E.PAID_PER_DAY||100,IP_MAX=+E.IP_PER_DAY||20,ALL=+E.TOTAL_PER_DAY||3000,DEVICES=3;
+const FREE=+E.FREE_PER_DAY||2,PAID=+E.PAID_PER_DAY||100,IP_MAX=+E.IP_PER_DAY||20,ALL=+E.TOTAL_PER_DAY||3000,DEVICES=3;
 const db=new DatabaseSync(E.DB_FILE||path.join(__dirname,'data.sqlite'));
 db.exec(`PRAGMA journal_mode=WAL;PRAGMA busy_timeout=3000;CREATE TABLE IF NOT EXISTS usage(day TEXT,k TEXT,n INT,PRIMARY KEY(day,k));CREATE TABLE IF NOT EXISTS codes(code TEXT PRIMARY KEY,days INT,until INT);CREATE TABLE IF NOT EXISTS devices(id TEXT PRIMARY KEY,code TEXT);CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,email TEXT UNIQUE,name TEXT,google TEXT UNIQUE,code TEXT,data TEXT,rev INT DEFAULT 0,at INT);CREATE TABLE IF NOT EXISTS mailcodes(sid TEXT PRIMARY KEY,email TEXT,hash TEXT,until INT,tries INT);CREATE TABLE IF NOT EXISTS logins(sid TEXT PRIMARY KEY,user INT,at INT);CREATE TABLE IF NOT EXISTS subuser(sub TEXT PRIMARY KEY,user INT);CREATE TABLE IF NOT EXISTS pending(sub TEXT PRIMARY KEY,owner TEXT,at INT);CREATE TABLE IF NOT EXISTS subs(sub TEXT PRIMARY KEY,customer TEXT,owner TEXT,code TEXT,status TEXT,ends INT,cancel INT);CREATE TABLE IF NOT EXISTS payments(session TEXT PRIMARY KEY,pi TEXT,code TEXT,undone INT DEFAULT 0);CREATE TABLE IF NOT EXISTS conf(k TEXT PRIMARY KEY,v TEXT)`);
 // node server.js code 30: issue a 30-day access code
