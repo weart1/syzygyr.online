@@ -76,7 +76,7 @@ systemctl daemon-reload; systemctl enable syzygy >/dev/null 2>&1; systemctl rest
 for i in $(seq 15); do curl -fs -m 2 "http://127.0.0.1:$PORT/api/status" >/dev/null && break; [ "$i" = 15 ] && { echo "Сайт не запустился. Журнал:"; journalctl -u syzygy -n 20 --no-pager; exit 1; }; sleep 1; done
 # 4. nginx: только свой файл, с проверкой и откатом
 say "Настраиваю адрес $DOMAIN"
-if ! command -v nginx >/dev/null || ! command -v certbot >/dev/null; then apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nginx certbot python3-certbot-nginx >/dev/null; fi
+if ! command -v nginx >/dev/null || ! command -v certbot >/dev/null; then apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-upgrade nginx certbot python3-certbot-nginx >/dev/null; fi
 if [ ! -f "$SITE" ] || [ "$DOMAIN" != "$DOMAIN_OLD" ] || ! grep -q "127.0.0.1:$PORT;" "$SITE"; then
   [ -f "$SITE" ] && cp "$SITE" /root/syzygy-nginx.bak
   V6=; [ -s /proc/net/if_inet6 ] && V6='    listen [::]:80;'
