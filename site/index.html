@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Commissioner:wght@400;500;600&family=Noto+Sans+Runic&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
 <header><a class="logo" href="#top"><svg viewBox="0 0 60 24" aria-hidden="true"><circle cx="10" cy="12" r="5"/><circle cx="29" cy="12" r="9"/><circle cx="50" cy="12" r="5"/></svg>Syzygy</a>
-<nav class="scroll" aria-label="Sections"><a href="#taro">Tarot</a><a href="#guides">Guides</a><a href="#chat">Chat</a><a href="#moon">Moon</a><a href="#portrait">Portrait</a><a href="#pair">Compatibility</a><a href="#runes">Runes</a><a href="#journal">Journal</a><a href="#plan">Pricing</a></nav></header>
+<nav class="scroll" aria-label="Sections"><a href="#taro">Tarot</a><a href="#guides">Guides</a><a href="#chat">Chat</a><a href="#moon">Moon</a><a href="#portrait">Portrait</a><a href="#pair">Compatibility</a><a href="#runes">Runes</a><a href="#journal">Journal</a><a href="#plan">Pricing</a></nav><button class="ghost me" id="meBtn" hidden>Log in</button></header>
 <main>
 <section class="hero" id="top"><div class="scene" id="scene"></div>
 <div class="say"><h1>Ask the night what the day cannot settle</h1>
@@ -39,11 +39,11 @@
 
 <section class="band runes" id="runes"><div class="in"><div class="two"><div><h2>A pouch of runes</h2><p class="lead">Draw one rune for a short answer, or tap any rune to learn its meaning.</p><button class="go" id="runeBtn">Draw a rune</button><div id="runeOut" aria-live="polite"></div></div><div class="stones" id="stones"></div></div></div></section>
 
-<section class="band journal" id="journal"><div class="in"><h2>Journal</h2><p class="lead">Entries are kept in this browser only.</p><div class="row"><div class="chips" id="jf" role="group" aria-label="Filter entries"></div><button class="ghost" id="copyJ">Copy all</button></div><p class="hint" id="jmsg" aria-live="polite"></p><div id="jList"></div></div></section>
+<section class="band journal" id="journal"><div class="in"><h2>Journal</h2><p class="lead">Entries are kept in this browser. Log in, and they are saved to your profile too.</p><div class="row"><div class="chips" id="jf" role="group" aria-label="Filter entries"></div><button class="ghost" id="copyJ">Copy all</button></div><p class="hint" id="jmsg" aria-live="polite"></p><div id="jList"></div></div></section>
 <section class="band plan" id="plan"><div class="in"><div class="offer" id="offer"></div><div id="mine" hidden></div><p class="hint" id="planMsg" aria-live="polite"></p>
-<form id="mailF" hidden><label for="mail">Your email for receipts (optional)</label><div class="row"><input id="mail" type="email" autocomplete="email" required><button class="ghost">Save</button></div></form>
 <form id="codeF"><label for="code">Have an access code? Use it on this device</label><div class="row"><input id="code" autocomplete="off" placeholder="SYZ-"><button class="ghost">Activate</button></div></form></div></section>
 </main>
 <dialog id="pay" aria-labelledby="payT"><button class="x" id="payX" aria-label="Close">×</button><div class="offer" id="payOffer"></div></dialog>
+<dialog id="acct" aria-labelledby="acT"><button class="x" id="acX" aria-label="Close">×</button><div class="acct" id="acIn"></div></dialog>
 <footer class="band"><div class="in"><p class="logo">Syzygy</p><p>The moment when the Sun, Earth and Moon stand in one line.</p><p>This site is for reflection and entertainment. It does not replace a doctor, therapist, lawyer or financial adviser.</p><p class="row"><a href="legal.html#terms">Terms</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#refunds">Refunds</a></p></div></footer>
-<script src="data.js"></script><script src="art.js"></script><script src="app.js"></script><script src="chat.js"></script></body></html>
+<script src="data.js"></script><script src="art.js"></script><script src="app.js"></script><script src="chat.js"></script><script src="profile.js"></script></body></html>

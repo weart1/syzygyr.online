@@ -1,6 +1,6 @@
 const TALK={};
 {const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('syz.'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('syz.'+k,JSON.stringify(v))}catch{}};
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('syz.'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('syz.'+k,JSON.stringify(v))}catch{}window.dispatchEvent(new CustomEvent('saved',{detail:k}))};
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,parse=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m&&+m[1]>=1900?new Date(+m[1],m[2]-1,+m[3],12):null};
 const fmt=(d,o={day:'numeric',month:'long',year:'numeric'})=>d.toLocaleDateString('en-US',o);
 const go=id=>$(id).scrollIntoView();

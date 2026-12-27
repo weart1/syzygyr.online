@@ -1,0 +1,39 @@
+// Profile: login by Google or an email code, and keeping the journal, chats and dates in step between devices
+{const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),KEYS=['journal','chat','bd','d1','d2'];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('syz.'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('syz.'+k,JSON.stringify(v))}catch{}},del=k=>{try{localStorage.removeItem('syz.'+k)}catch{}};
+const post=async(u,b)=>{const r=await fetch('api/'+u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),d=await r.json();if(!r.ok)throw Object.assign(new Error(d.error),{say:d.error,code:r.status,d});return d};
+const snap=()=>({journal:get('journal',[]),chat:get('chat',{}),bd:get('bd',''),d1:get('d1',''),d2:get('d2','')}),write=d=>{for(const k of KEYS)if(d[k]!=null)put(k,d[k])};
+const merge=(a,b)=>{const j=new Map([...(b.journal||[]),...a.journal].map(x=>[x.t,x])),chat={...b.chat};for(const k in a.chat)if((a.chat[k]?.m?.length||0)>=(chat[k]?.m?.length||0))chat[k]=a.chat[k];return{journal:[...j.values()].sort((x,y)=>y.t-x.t),chat,bd:a.bd||b.bd||'',d1:a.d1||b.d1||'',d2:a.d2||b.d2||''}};
+let st=null,ready=false,ver=0,run=null,timer=null;
+// Sends local changes. If another device was first, joins both versions.
+const push=()=>run??=(async()=>{try{for(let i=0;i<4&&get('dirty');i++){const v=ver,data=snap();try{const r=await post('sync',{rev:get('rev',0),data});put('rev',r.rev);if(v==ver)del('dirty')}
+catch(e){if(e.code!=409)throw e;const was=JSON.stringify(snap()),m=merge(snap(),e.d.data);put('rev',e.d.rev);write(m);if(JSON.stringify(snap())!=was){await post('sync',{rev:e.d.rev,data:m}).then(r=>{put('rev',r.rev);del('dirty')},()=>{});location.reload();return false}}}
+return !get('dirty')}catch(e){if(e.code==401)location.reload();return false}finally{run=null}})();
+const pull=async()=>{const d=await post('sync',{}),mine=get('rev',null),was=JSON.stringify(snap());if(d.rev===mine){if(get('dirty'))push();return}
+if(mine!==null&&!get('dirty'))write({journal:[],chat:{},bd:'',d1:'',d2:'',...d.data});else{write(merge(snap(),d.data));put('dirty',1)}put('rev',d.rev);if(get('dirty'))await push();if(JSON.stringify(snap())!=was)location.reload()};
+addEventListener('saved',e=>{if(!KEYS.includes(e.detail))return;ver++;put('dirty',1);if(!ready)return;clearTimeout(timer);timer=setTimeout(push,1500)});
+addEventListener('visibilitychange',()=>{if(!ready)return;if(document.visibilityState=='hidden'){if(get('dirty'))push()}else pull().catch(()=>{})});
+addEventListener('st',e=>{const first=!st&&e.detail;st=e.detail;$('meBtn').hidden=!st||!(st.user||st.login?.google||st.login?.mail);$('meBtn').textContent=st?.user?st.user.name||'Profile':'Log in';if(first&&st.user){ready=true;pull().catch(()=>{})}});
+const msg='<p class="hint" data-m aria-live="polite"></p>';let sent='';
+const day=t=>new Date(t).toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'});
+const draw=v=>{const u=st?.user;$('acIn').innerHTML=u?`<h2 id="acT">${u.name?'Hello, '+esc(u.name):'Your profile'}</h2><dl><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Plan</dt><dd>${st.paid?'Full access until '+day(st.sub?.ends||st.until):'Free'}</dd><dt>Messages</dt><dd>${st.left} of ${st.max} left today</dd><dt>Journal</dt><dd>${get('journal',[]).length} entries</dd></dl>
+<div class="row"><a class="go" href="#plan" data-go>${st.paid?'Manage plan':'Get full access'}</a><a class="ghost" href="#journal" data-go>Open journal</a><button class="ghost" data-out>Log out</button></div>${msg}
+<details><summary>Change name</summary><form data-f="name"><label>Name<input name="name" maxlength="40" autocomplete="given-name" value="${esc(u.name)}"></label><button class="ghost">Save name</button></form></details>
+<details><summary>Delete profile</summary><form data-f="delete"><p>Your profile, saved journal and chats are erased from our server. This cannot be undone.</p><button class="ghost">Delete my profile</button></form></details>`
+:sent?`<h2 id="acT">Check your email</h2><p>We sent a 6-digit code to <b>${esc(sent)}</b>. It works for 10 minutes.</p><form data-f="maillogin"><label>Code<input class="otp" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label><button class="go">Log in</button></form>${msg}<p><button class="link" data-back>Use another email or get a new code</button></p>`
+:`<h2 id="acT">${v=='paid'?'Payment received. Save your access':'Log in or sign up'}</h2><p>${v=='paid'?'Log in once, and your full access, journal and chats will open on any device.':'Your journal, chats and plan will be waiting for you on any device. No password needed.'}</p>${st?.login?.google?'<div id="gBtn"></div>':''}${st?.login?.mail?`<form data-f="mailcode"><label>${st.login.google?'Or use your email':'Email'}<input type="email" name="email" autocomplete="email" maxlength="200" required></label><button class="${st.login.google?'ghost':'go'}">Get a login code</button></form>`:''}${msg}<p class="fine">By logging in you agree to the <a href="legal.html#terms">Terms</a> and <a href="legal.html#privacy">Privacy policy</a>.</p>`;
+if(!u&&!sent&&st?.login?.google)google()};
+// Google button. The script loads only when the login window opens.
+let gjs=null;const google=async()=>{try{await (gjs??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gjs=null;s.remove();no()};document.head.append(s)}));const e=$('gBtn');if(!e)return;const G=window.google.accounts.id;
+G.initialize({client_id:st.login.google,nonce:st.login.nonce,callback:async r=>{say('One moment…');try{await post('google',{credential:r.credential});done()}catch(x){say(x.say||'Google login did not work. Please try again.')}}});
+G.renderButton(e,{theme:'outline',size:'large',text:'continue_with',shape:'pill',width:Math.min(400,e.clientWidth||300)})}catch{say('The Google button did not load. '+(st.login.mail?'Use your email instead.':'Check your connection or ad blocker.'))}};
+const done=()=>{sent='';del('rev');location.reload()};
+window.openProfile=v=>{if(!st?.user&&!st?.login?.google&&!st?.login?.mail)return;draw(v);if(!$('acct').open)$('acct').showModal()};
+const wipe=()=>['journal','chat','bd','d1','d2','reading','day','draft','rev','dirty'].forEach(del),say=t=>$('acIn').querySelector('[data-m]').textContent=t;
+$('meBtn').onclick=()=>openProfile();$('acX').onclick=()=>$('acct').close();
+$('acct').onclick=async e=>{const t=e.target;if(t==$('acct')||t.matches('[data-go]'))return $('acct').close();if('back' in t.dataset){sent='';return draw()}if(!('out' in t.dataset))return;t.disabled=true;say('Saving and logging out…');clearTimeout(timer);
+await run;if(get('dirty')&&!await push()){t.disabled=false;return say('Your latest changes are not saved yet. Check your connection and try again.')}try{await post('logout',{});ready=false;wipe();location.reload()}catch{t.disabled=false;say('Could not log out. Please try again.')}};
+$('acct').onsubmit=async e=>{e.preventDefault();const f=e.target,k=f.dataset.f,b=f.querySelector('button'),d=Object.fromEntries(new FormData(f));b.disabled=true;say('One moment…');
+try{const r=await post(k=='name'?'profile':k,d);if(k=='maillogin')return done();if(k=='mailcode'){sent=d.email.trim();draw();$('acIn').querySelector('[name=code]').focus();return}if(k=='delete'){ready=false;del('rev');del('dirty');location.reload();return}
+st=r;dispatchEvent(new CustomEvent('st',{detail:r}));draw();say('Name saved.')}catch(x){b.disabled=false;say(x.say||'Something went wrong. Check your connection and try again.')}}
+$('acct').addEventListener('input',e=>{if(e.target.name=='code'&&e.target.value.replace(/\D/g,'').length==6)e.target.form.requestSubmit()})}

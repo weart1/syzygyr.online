@@ -21,7 +21,7 @@ read -rp "Домен сайта${DEF:+ [$DEF]}: " DOMAIN; DOMAIN=${DOMAIN:-$DEF}
 ask BUSINESS_NAME "Имя продавца (видно на странице условий)"; ask SUPPORT_EMAIL "Почта поддержки (видна посетителям)"
 ask RUNWARE_API_KEY "Ключ Runware" secret; ask STRIPE_SECRET_KEY "Ключ Stripe sk_..." secret; ask STRIPE_WEBHOOK_SECRET "Секрет вебхука Stripe whsec_..." secret
 if [ -e /etc/nginx ] && grep -RlE "server_name[^;]*[[:space:]]${DOMAIN//./\\.}[[:space:];]" /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null | grep -v '/syzygy$'; then echo "Этот домен уже занят другим сайтом на сервере. Ничего не изменено."; exit 1; fi
-PUBK=$(old STRIPE_PUBLISHABLE_KEY); PORT=$(old PORT); if [ -z "$PORT" ]; then PORT=3111; while ss -ltnH "sport = :$PORT" | grep -q .; do PORT=$((PORT+1)); done; fi
+PUBK=$(old STRIPE_PUBLISHABLE_KEY); GID=$(old GOOGLE_CLIENT_ID); RSK=$(old RESEND_API_KEY); PORT=$(old PORT); if [ -z "$PORT" ]; then PORT=3111; while ss -ltnH "sport = :$PORT" | grep -q .; do PORT=$((PORT+1)); done; fi
 # 3. Файлы и отдельный Node, системный не меняем
 say "Устанавливаю сайт"
 id syzygy >/dev/null 2>&1 || useradd --system --home-dir /var/lib/syzygy --shell /usr/sbin/nologin syzygy
@@ -44,6 +44,8 @@ RUNWARE_API_KEY="$RUNWARE_API_KEY"
 STRIPE_SECRET_KEY="$STRIPE_SECRET_KEY"
 STRIPE_WEBHOOK_SECRET="$STRIPE_WEBHOOK_SECRET"
 STRIPE_PUBLISHABLE_KEY="$PUBK"
+GOOGLE_CLIENT_ID="$GID"
+RESEND_API_KEY="$RSK"
 X
 ); chmod 600 "$ENVF"
 cat > /etc/systemd/system/syzygy.service <<X

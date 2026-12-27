@@ -32,7 +32,9 @@
 |---|---|
 | `/api/subscribe` | оплата на сайте: Apple Pay, Google Pay, карта |
 | `/api/checkout` | запасная страница оплаты Stripe, если нет `pk_` ключа |
-| `/api/email` | почта для чеков, после оплаты и по желанию |
+| `/api/google`, `/api/mailcode`, `/api/maillogin`, `/api/logout` | вход через Google или по коду из письма, выход |
+| `/api/profile`, `/api/delete` | имя, удаление профиля |
+| `/api/sync` | дневник, разговоры и даты профиля |
 | `/api/claim` | включает доступ после возврата со Stripe |
 | `/api/cancel`, `/api/resume` | отменяет или возобновляет подписку |
 | `/api/portal` | карта и чеки |
@@ -53,3 +55,5 @@ sudo bash /root/syzygyr.online/install.sh
 Обновление: `sudo bash /root/syzygyr.online/update.sh`. Ключи и данные не меняются.
 
 `check.sh` показывает, что уже работает на сервере, и ничего не меняет. `install.sh` ставит сайт рядом с другими проектами: файлы в `/opt/syzygy`, база в `/var/lib/syzygy`, ключи в `/etc/syzygy.env`. Повторный запуск обновляет сайт и позволяет поменять ключи. Журнал: `journalctl -u syzygy -n 50`. Код доступа вручную: `sudo syzygy-code 30`.
+
+Вход: `sudo bash login.sh` спросит Google Client ID и ключ Resend (письма с кодами). Можно указать только что-то одно.
