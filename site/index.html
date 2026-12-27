@@ -41,6 +41,7 @@
 
 <section class="band journal" id="journal"><div class="in"><h2>Journal</h2><p class="lead">Entries are kept in this browser only.</p><div class="row"><div class="chips" id="jf" role="group" aria-label="Filter entries"></div><button class="ghost" id="copyJ">Copy all</button></div><p class="hint" id="jmsg" aria-live="polite"></p><div id="jList"></div></div></section>
 <section class="band plan" id="plan"><div class="in"><div class="offer" id="offer"></div><div id="mine" hidden></div><p class="hint" id="planMsg" aria-live="polite"></p>
+<form id="mailF" hidden><label for="mail">Your email for receipts (optional)</label><div class="row"><input id="mail" type="email" autocomplete="email" required><button class="ghost">Save</button></div></form>
 <form id="codeF"><label for="code">Have an access code? Use it on this device</label><div class="row"><input id="code" autocomplete="off" placeholder="SYZ-"><button class="ghost">Activate</button></div></form></div></section>
 </main>
 <dialog id="pay" aria-labelledby="payT"><button class="x" id="payX" aria-label="Close">×</button><div class="offer" id="payOffer"></div></dialog>
