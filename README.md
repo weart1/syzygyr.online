@@ -24,7 +24,7 @@
 
 Адрес: `https://syzygyr.online/api/stripe`. События: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created`.
 
-Подключить или заменить Stripe одной командой: `sudo bash stripe.sh`. Она спросит секретный ключ, сама создаст вебхук и проверит оплату.
+Проверить и сохранить ключ Runware: `sudo bash runware.sh`. Подключить или заменить Stripe одной командой: `sudo bash stripe.sh`. Она спросит секретный ключ, сама создаст вебхук и проверит оплату.
 
 После оплаты доступ включается сам. При полном возврате или споре отключается. Код вручную на 30 дней: `node server.js code 30`.
 
